@@ -1,0 +1,71 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Danh sách ca tư vấn')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="flex-grow-1 p-4 bg-light">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 text-primary"><i class="bi bi-calendar2-check me-2"></i>Ca tư vấn đang chờ duyệt</h4>
+                <span class="badge bg-primary" th:text="${#lists.size(sessions)} + ' ca đang chờ'"></span>
+            </div>
+
+            <div class="card-body">
+                <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i> Đã hoàn tất đánh giá và gửi yêu cầu cấp thiết bị!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Sinh viên</th>
+                            <th>Thời gian</th>
+                            <th>Nội dung cần tư vấn</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${sessions}">
+                            <td>
+                                <div class="fw-bold" th:text="${s.student.username}"></div>
+                                <small class="text-muted" th:text="${s.student.email}"></small>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-primary">
+                                    <i class="bi bi-clock"></i>
+                                    <span th:text="${#temporals.format(s.startDate, 'dd/MM/yyyy HH:mm')}"></span>
+                                </div>
+                            </td>
+                            <td>
+                                <p class="mb-0 text-truncate" style="max-width: 300px;" th:text="${s.note}" th:title="${s.note}"></p>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{'/lecturer/approve/' + ${s.id}}"
+                                   class="btn btn-success btn-sm shadow-sm">
+                                    <i class="bi bi-check-circle"></i> Duyệt ca này
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(sessions)}">
+                            <td colspan="4" class="text-center py-5 text-muted">
+                                <i class="bi bi-journal-check fs-1 d-block mb-2"></i>
+                                Hiện tại không có ca tư vấn nào đang chờ xử lý.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

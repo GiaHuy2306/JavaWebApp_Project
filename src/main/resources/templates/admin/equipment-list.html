@@ -1,0 +1,50 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Quản lý thiết bị')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="flex-grow-1 p-4 bg-light">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h3><i class="bi bi-box"></i> Kho Thiết Bị</h3>
+            <a th:href="@{/admin/equipment/add}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Thêm mới
+            </a>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Tên</th>
+                        <th>Số lượng</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${equipments}">
+                        <td th:text="${item.name}"></td>
+                        <td th:text="${item.quantity}"></td>
+                        <td>
+                            <span th:if="${item.status}" class="badge bg-success">Hoạt động</span>
+                            <span th:unless="${item.status}" class="badge bg-danger">Bảo trì</span>
+                        </td>
+                        <td>
+                            <a th:href="@{'/admin/equipment/edit/' + ${item.id}}" class="btn btn-sm btn-warning">Sửa</a>
+                            <a th:href="@{'/admin/equipment/delete/' + ${item.id}}"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Bạn có chắc muốn xóa?')">Xóa</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

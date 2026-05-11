@@ -1,0 +1,55 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="flex-grow-1 p-4 bg-light">
+        <div class="card mx-auto shadow-sm" style="max-width: 600px;">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0 text-primary">
+                    <i class="bi bi-pencil-square"></i>
+                    <span th:text="${pageTitle}"></span>
+                </h4>
+            </div>
+
+            <form th:action="@{/admin/equipment/save}" th:object="${equipment}" method="post" class="card-body">
+
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{version}">
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Tên thiết bị</label>
+                    <input th:field="*{name}" class="form-control" placeholder="Nhập tên thiết bị...">
+                    <small th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="text-danger"></small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Số lượng trong kho</label>
+                    <input type="number" th:field="*{quantity}" class="form-control">
+                    <small th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}" class="text-danger"></small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Trạng thái</label>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" th:field="*{status}" id="statusSwitch">
+                        <label class="form-check-label" for="statusSwitch">Sẵn sàng sử dụng</label>
+                        <small th:if="${#fields.hasErrors('status')}" th:errors="*{status}" class="text-danger"></small>
+                    </div>
+                </div>
+
+                <div class="text-end mt-4">
+                    <a th:href="@{/admin/equipment}" class="btn btn-outline-secondary me-2">Hủy bỏ</a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save"></i> Lưu thông tin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

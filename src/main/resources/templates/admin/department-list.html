@@ -1,0 +1,69 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Quản lý Khoa/Ngành')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="flex-grow-1 p-4 bg-light">
+
+        <div class="d-flex justify-content-between mb-4">
+            <h3><i class="bi bi-building"></i> Danh mục Khoa/Ngành</h3>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#deptModal">
+                <i class="bi bi-plus-circle"></i> Thêm Khoa mới
+            </button>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên Khoa/Ngành</th>
+                        <th>Mô tả/Ghi chú</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="d : ${departments}">
+                        <td th:text="${d.id}"></td>
+                        <td class="fw-bold" th:text="${d.name}"></td>
+                        <td th:text="${d.description}"></td>
+                        <td class="text-center">
+                            <a th:href="@{'/admin/departments/delete/' + ${d.id}}"
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Xóa khoa này có thể ảnh hưởng đến lịch tư vấn. Bạn chắc chứ?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deptModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form th:action="@{/admin/departments/save}" th:object="${newDepartment}" method="post" class="modal-content">
+            <div class="modal-header"><h5>Thêm Khoa mới</h5></div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Tên khoa</label>
+                    <input th:field="*{name}" class="form-control" required placeholder="Ví dụ: Công nghệ thông tin">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mô tả</label>
+                    <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Lưu lại</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

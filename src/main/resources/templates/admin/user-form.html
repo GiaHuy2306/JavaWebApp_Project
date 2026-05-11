@@ -1,0 +1,75 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Chỉnh sửa người dùng')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+  <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+  <div class="flex-grow-1 p-4">
+    <div class="card mx-auto shadow" style="max-width: 500px;">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Cập nhật tài khoản</h5>
+      </div>
+      <form th:action="@{/admin/users/update}" th:object="${user}" method="post" class="card-body">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Tên đăng nhập</label>
+          <input th:field="*{username}" class="form-control bg-light" readonly>
+          <small th:if="${#fields.hasErrors('username')}" th:errors="*{username}" class="text-danger"></small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Email</label>
+          <input th:field="*{email}" class="form-control" type="email">
+          <small th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger"></small>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-bold">Vai trò</label>
+          <select th:field="*{role}" class="form-select" id="roleSelect">
+            <option th:each="r : ${T(com.project.model.entity.enums.Role).values()}"
+                    th:value="${r}" th:text="${r}"></option>
+          </select>
+          <small th:if="${#fields.hasErrors('role')}" th:errors="*{role}" class="text-danger"></small>
+        </div>
+
+        <div class="mb-3 border p-3 rounded bg-light" id="deptSection">
+          <label class="form-label fw-bold text-primary">Chuyên ngành (Dành cho Giảng viên)</label>
+          <select th:field="*{department}" class="form-select">
+            <option value="">-- Không chọn --</option>
+            <option th:each="dept : ${departments}"
+                    th:value="${dept.id}"
+                    th:text="${dept.name}"></option>
+          </select>
+          <small class="text-muted italic">Dữ liệu ngành được lấy từ hệ thống mặc định.</small>
+          <small th:if="${#fields.hasErrors('department')}" th:errors="*{department}" class="text-danger"></small>
+        </div>
+
+        <div class="text-end">
+          <a th:href="@{/admin/users}" class="btn btn-secondary">Hủy</a>
+          <button type="submit" class="btn btn-primary px-4">Lưu cập nhật</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Một chút JS để ẩn/hiện chuyên ngành dựa trên Role được chọn
+  const roleSelect = document.getElementById('roleSelect');
+  const deptSection = document.getElementById('deptSection');
+
+  function toggleDept() {
+    if (roleSelect.value === 'LECTURER') {
+      deptSection.style.display = 'block';
+    } else {
+      deptSection.style.display = 'none';
+    }
+  }
+
+  roleSelect.addEventListener('change', toggleDept);
+  window.onload = toggleDept;
+</script>
+</body>
+</html>

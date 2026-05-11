@@ -1,0 +1,83 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Duyệt thiết bị')}"></head>
+
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="container-fluid p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3><i class="bi bi-clipboard-check text-primary"></i> Yêu cầu cấp phát thiết bị</h3>
+            <span class="badge bg-info text-dark">Trạng thái: Chờ duyệt</span>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>ID Phiếu</th>
+                        <th>Sinh viên</th>
+                        <th>Thông tin buổi tư vấn</th>
+                        <th>Chi tiết thiết bị</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="br : ${records}">
+                        <td class="fw-bold">#[[${br.id}]]</td>
+                        <td>
+                            <div th:text="${br.student.username}"></div>
+                            <small class="text-muted" th:text="${br.student.email}"></small>
+                        </td>
+                        <td>
+                            <small>
+                                Ngày tư vấn: [[${#temporals.format(br.mentoringSession?.startDate, 'dd/MM/yyyy')}]]<br>
+                                Ghi chú:
+                                <span class="text-truncate d-inline-block" style="max-width: 150px;"
+                                      th:text="${br.mentoringSession?.note}">
+                                </span>
+                            </small>
+                        </td>
+                        <td>
+                            <ul class="list-unstyled mb-0">
+                                <li th:each="d : ${br.details}">
+                                    <i class="bi bi-box-seam"></i>
+                                    [[${d.equipment.name}]] (x[[${d.quantity}]])
+                                </li>
+                            </ul>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <form th:action="@{'/admin/borrow/approve/' + ${br.id}}" method="post">
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-check-lg"></i> Duyệt
+                                    </button>
+                                </form>
+                                <form th:action="@{'/admin/borrow/reject/' + ${br.id}}" method="post">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            onclick="return confirm('Từ chối cấp thiết bị cho phiếu này?')">
+                                        Từ chối
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(records)}">
+                        <td colspan="5" class="text-center py-4 text-muted">
+                            Hiện tại không có yêu cầu nào cần xử lý.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

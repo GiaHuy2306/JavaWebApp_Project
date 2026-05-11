@@ -1,0 +1,48 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Student Dashboard')}"></head>
+<body>
+
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="flex-grow-1 p-4 bg-light" style="min-height: 100vh;">
+        <h2 class="mb-4">Bảng điều khiển Học tập</h2>
+
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-success shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar-check"></i> Đã hoàn thành</h5>
+                        <h2 class="display-5">12</h2>
+                        <p class="card-text">Ca tư vấn đã tham gia</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-primary shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-calendar-plus"></i> Sắp diễn ra</h5>
+                        <h2 class="display-5">1</h2>
+                        <p class="card-text">Ca tư vấn đang chờ</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-secondary shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-tools"></i> Thiết bị đang mượn</h5>
+                        <h2 class="display-5">2</h2>
+                        <p class="card-text">Sản phẩm chưa trả kho</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

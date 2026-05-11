@@ -1,0 +1,191 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Lịch sử học thuật')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="container-fluid p-4">
+        <h3 class="mb-4">Hồ sơ học thuật & Thiết bị</h3>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">Lịch sử tư vấn</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Giảng viên</th>
+                        <th>Địa điểm</th>
+                        <th>Kết quả/Đánh giá</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${sessions}">
+                        <td th:text="${#temporals.format(s.startDate, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${s.lecturer.username}"></td>
+                        <td>
+                            <span th:if="${s.labRoom != null and s.labRoom?.id != 0}" class="badge bg-light text-dark border">
+                                <i class="bi bi-geo-alt"></i> <span th:text="${s.labRoom.name}"></span>
+                            </span>
+                            <small th:unless="${s.labRoom != null and s.labRoom?.id != 0}" class="text-muted">Chờ xếp phòng</small>
+                        </td>
+                        <td th:text="${s.academicEvaluation != null ? s.academicEvaluation.comment : 'Đang chờ...'}"></td>
+                        <td>
+                            <span th:text="${s.status.displayName}"
+                                  class="badge"
+                                  th:classappend="${s.status.colorClass}">
+                            </span>
+                        </td>
+                        <td th:if="${s.status == T(com.project.model.entity.enums.StatusMentor).PENDING
+                                   || s.status == T(com.project.model.entity.enums.StatusMentor).CONFIRM}">
+
+                            <form th:if="${T(java.time.Duration).between(T(java.time.LocalDateTime).now(), s.startDate).toHours() >= 24}"
+                                  th:action="@{/student/sessions/cancel/{id}(id=${s.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch và giải phóng khung giờ này?')">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Hủy lịch</button>
+                            </form>
+
+                            <span th:unless="${T(java.time.Duration).between(T(java.time.LocalDateTime).now(), s.startDate).toHours() >= 24}"
+                                  class="text-muted small">Quá hạn hủy</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">Thiết bị đang mượn/chờ cấp</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead>
+                    <tr>
+                        <th>Tên thiết bị</th>
+                        <th>Số lượng</th>
+                        <th>Từ buổi tư vấn</th>
+                        <th>Trạng thái phiếu</th>
+                        <th>Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <th:block th:each="br : ${borrowRecords}">
+                        <tr th:each="detail : ${br.details}">
+                            <td th:text="${detail.equipment.name}"></td>
+                            <td th:text="${detail.quantity}"></td>
+                            <td>
+                                <div th:if="${br.mentoringSession != null}">
+                                    <span class="badge bg-secondary">
+                                        #<span th:text="${br.mentoringSession.id}"></span>
+                                    </span>
+                                    <strong class="ms-1" th:text="${br.mentoringSession.lecturer.username}"></strong>
+                                    <br/>
+                                    <small class="text-muted"
+                                           th:text="${#strings.abbreviate(br.mentoringSession.note, 30)}">
+                                    </small>
+                                </div>
+                                    <span th:unless="${br.mentoringSession != null}" class="text-muted small">(Không rõ nguồn</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${br.status.name() == 'WAITING_ADMIN' ? 'bg-info text-dark' : (br.status.name() == 'APPROVED' ? 'bg-success' : 'bg-warning')}"
+                                      th:text="${br.status.name() == 'WAITING_ADMIN' ? 'Chờ Admin duyệt' : br.status}">
+                                </span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-info btn-sm text-white" data-bs-toggle="modal" th:data-bs-target="'#equipmentModal-' + ${br.id}">
+                                    <i class="bi bi-list-check"></i> Xem chi tiết
+                                </button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(borrowRecords)}">
+                            <td colspan="5" class="text-center text-muted">Bạn không có phiếu mượn thiết bị nào.</td>
+                        </tr>
+                    </th:block>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:each="s : ${sessions}" class="modal fade" th:id="'sessionModal-' + ${s.id}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Chi tiết lịch tư vấn</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p><strong>Giảng viên:</strong> <span th:text="${s.lecturer.username}"></span></p>
+                        <p><strong>Thời gian:</strong> <span th:text="${#temporals.format(s.startDate, 'dd/MM/yyyy HH:mm')}"></span></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Trạng thái:</strong> <span class="badge bg-secondary" th:text="${s.status}"></span></p>
+                    </div>
+                </div>
+
+                <div class="border p-3 rounded mb-3 bg-light">
+                    <h6><i class="bi bi-journal-text"></i> Ghi chú của bạn (Lúc đặt lịch)</h6>
+                    <p class="mb-0 text-muted" th:text="${s.note}"></p>
+                </div>
+
+                <div class="border p-3 rounded" th:if="${s.academicEvaluation != null}">
+                    <h6><i class="bi bi-check-circle text-success"></i> Đánh giá từ giảng viên</h6>
+                    <p class="mb-0" th:text="${s.academicEvaluation.comment}"></p>
+                </div>
+                <div class="alert alert-warning mt-2 mb-0" th:if="${s.academicEvaluation == null}">
+                    Chưa có đánh giá cho buổi tư vấn này.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:each="br : ${borrowRecords}" class="modal fade" th:id="'equipmentModal-' + ${br.id}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Chi tiết phiếu mượn #[[${br.id}]]</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Trạng thái phiếu:</strong> <span class="badge bg-info" th:text="${br.status}"></span></p>
+                <p><strong>Ngày tạo:</strong> <span th:text="${#temporals.format(br.createdAt, 'dd/MM/yyyy HH:mm')}"></span></p>
+                <hr>
+                <h6>Danh sách thiết bị được duyệt:</h6>
+                <table class="table table-bordered table-sm mt-2">
+                    <thead class="table-light">
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên thiết bị</th>
+                        <th>Số lượng</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="detail, stat : ${br.details}">
+                        <td th:text="${stat.count}"></td>
+                        <td th:text="${detail.equipment.name}"></td>
+                        <td th:text="${detail.quantity}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Quản lý người dùng')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <div class="flex-grow-1 p-4 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3><i class="bi bi-people-fill text-primary"></i> Quản lý tài khoản</h3>
+            <div th:if="${param.success}" class="alert alert-success py-1 px-3 mb-0">Cập nhật thành công!</div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Username</th>
+                        <th>Họ và Tên</th> <th>Email</th>
+                        <th>Vai trò</th>
+                        <th>Chuyên ngành</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td class="fw-bold" th:text="${u.username}"></td>
+                        <td th:text="${u.userProfile != null ? u.userProfile.fullName : 'Chưa cập nhật'}" class="text-secondary"></td>
+                        <td th:text="${u.email}"></td>
+                        <td>
+                            <span th:text="${u.role}"
+                                  th:classappend="${u.role.name() == 'LECTURER' ? 'badge bg-warning text-dark' : 'badge bg-info text-dark'}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${u.department != null}" th:text="${u.department.name}" class="badge border border-primary text-primary"></span>
+                            <span th:unless="${u.department != null}" class="text-muted small italic">Chưa gán</span>
+                        </td>
+                        <td class="text-center">
+                            <a th:href="@{'/admin/users/edit/' + ${u.id}}" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-pencil-square"></i> Sửa & Gán ngành
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

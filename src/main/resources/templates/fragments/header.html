@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<header th:fragment="header" class="navbar navbar-dark bg-dark px-3">
+    <a class="navbar-brand" href="#">🎓 Smart Academic</a>
+
+    <div class="d-flex align-items-center text-white">
+        <i class="bi bi-person-circle me-2"></i>
+        <span th:text="${#authentication.name}">User</span>
+    </div>
+</header>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Hồ sơ cá nhân')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="flex-grow-1 p-4 bg-light">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0"><i class="bi bi-person-vcard"></i> Thông tin tài khoản</h4>
+            </div>
+            <div class="card-body">
+
+                <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show">
+                    Cập nhật hồ sơ thành công!
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form th:action="@{/user-profile}" th:object="${profileDTO}" method="post">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Tên đăng nhập</label>
+                            <input class="form-control bg-secondary-subtle" th:value="${user.username}" readonly>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Email</label>
+                            <input class="form-control bg-secondary-subtle" th:value="${user.email}" readonly>
+                        </div>
+
+                        <hr>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Họ và Tên</label>
+                            <input class="form-control" th:field="*{fullName}" placeholder="Nhập họ tên...">
+                            <div class="text-danger small" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Số điện thoại</label>
+                            <input class="form-control" th:field="*{phone}" placeholder="Nhập số điện thoại...">
+                            <div class="text-danger small" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Ngày sinh</label>
+                            <input type="date" class="form-control" th:field="*{dateOfBirth}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Địa chỉ</label>
+                            <input class="form-control" th:field="*{address}" placeholder="Nhập địa chỉ...">
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-save"></i> Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layouts/main :: head('Duyệt phòng Lab')}"></head>
+<body>
+<div th:replace="~{fragments/header :: header}"></div>
+<div class="d-flex">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="flex-grow-1 p-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-building-check me-2"></i>Duyệt bàn giao phòng Lab</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Sinh viên</th>
+                            <th>Phòng Lab</th>
+                            <th>Trạng thái phòng</th>
+                            <th>Hành động</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="s : ${sessions}">
+                            <td>
+                                <strong th:text="${s.student.username}"></strong>
+                            </td>
+                            <td th:text="${s.labRoom?.name ?: 'Chưa chọn phòng'}"></td>
+                            <td>
+                                <span th:if="${s.labRoom?.active == true}" class="badge bg-success">Sẵn sàng</span>
+                                <span th:unless="${s.labRoom?.active == true}" class="badge bg-danger">Đang bận/Chưa gán</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/lab/approve/{id}(id=${s.id})}" method="post">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm"
+                                            th:disabled="${s.labRoom?.active != true}">
+                                        <i class="bi bi-check-circle me-1"></i>Bàn giao
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

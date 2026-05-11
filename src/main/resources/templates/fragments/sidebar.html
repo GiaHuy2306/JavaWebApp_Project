@@ -1,0 +1,56 @@
+<div th:fragment="sidebar"
+     xmlns:th="http://www.thymeleaf.org"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+     class="bg-dark text-white vh-100 p-3 d-flex flex-column shadow"
+     style="width: 280px; position: sticky; top: 0;">
+
+    <ul class="nav nav-pills flex-column mb-auto">
+        <div sec:authorize="hasRole('ADMIN')">
+            <li class="nav-item"><p class="small text-uppercase text-muted fw-bold mb-2 ms-2">Hệ thống</p></li>
+            <li><a th:href="@{/admin/users}" class="nav-link text-white mb-2 py-2"><i class="bi bi-people-fill me-2"></i> Người dùng & Ngành</a></li>
+            <li><a th:href="@{/admin/equipment}" class="nav-link text-white mb-3 py-2"><i class="bi bi-box-seam me-2"></i> Quản lý thiết bị</a></li>
+            <li><a th:href="@{/admin/borrow/pending}" class="nav-link text-white mb-3 py-2"><i class="bi bi-box-seam me-2"></i> Duyệt cấp thiết bị</a></li>
+            <li><a th:href="@{/admin/lab/pending-approval}" class="nav-link text-white mb-3 py-2"><i class="bi bi-box-seam me-2"></i> Duyệt cấp phòng Lab</a></li>
+        </div>
+
+        <div th:if="${#authorization.expression('hasRole(''LECTURER'')')}">
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/lecturer/sessions}">
+                    <i class="bi bi-bell"></i> Ca chờ duyệt
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/lecturer/confirmed-sessions}">
+                    <i class="bi bi-calendar-check"></i> Lịch sắp tư vấn
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/lecturer/history}">
+                    <i class="bi bi-check-circle"></i> Lịch sử hoàn thành
+                </a>
+            </li>
+        </div>
+
+        <div sec:authorize="hasRole('STUDENT')">
+            <li class="nav-item"><p class="small text-uppercase text-muted fw-bold mb-2 ms-2">Dịch vụ</p></li>
+            <li><a th:href="@{/student/booking}" class="nav-link text-white mb-2 py-2"><i class="bi bi-plus-circle-dotted me-2"></i> Đăng ký cố vấn</a></li>
+            <li><a th:href="@{/student/history}" class="nav-link text-white mb-3 py-2"><i class="bi bi-clock-history me-2"></i> Lịch sử & Thiết bị</a></li>
+        </div>
+
+        <hr class="text-secondary">
+        <li class="nav-item">
+            <a th:href="@{/user-profile}" class="nav-link text-info">
+                <i class="bi bi-person-badge-fill me-2"></i>
+                <span sec:authentication="name">Username</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="mt-auto pt-3 border-top border-secondary">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-power me-2"></i> Đăng xuất</button>
+        </form>
+    </div>
+</div>
