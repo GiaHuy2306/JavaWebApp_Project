@@ -53,7 +53,7 @@ public class StudentMentoringController {
         return "student/history";
     }
 
-    @PostMapping("/cancel/{id}")
+    @PostMapping("sessions/cancel/{id}")
     public String cancel(Principal principal, @PathVariable("id") Long id, RedirectAttributes ra) {
         try {
             mentoringService.cancelSession(id, principal.getName());

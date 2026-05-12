@@ -96,6 +96,7 @@ public class MentoringService {
         }
 
         session.setStatus(StatusMentor.CANCELLED);
+        releaseEquipmentStock(session);
         sessionRepo.save(session);
 
     }
@@ -171,7 +172,7 @@ public class MentoringService {
         eval.setLecturer(session.getLecturer());
         eval.setCreatedAt(LocalDateTime.now());
         eval.setUpdatedAt(LocalDateTime.now());
-        eval.setScore(0.0);
+        eval.setScore(score != null ? score : 0.0);
 
         evaluationRepo.save(eval);
 
@@ -180,6 +181,19 @@ public class MentoringService {
             room.setActive(true);
             labRoomRepo.save(room);
         }
+
+        borrowRepo.findByMentoringSession(session).ifPresent(record -> {
+            if (record.getStatus() != StatusBorrow.RETURN && record.getStatus() != StatusBorrow.REJECTED) {
+
+                for (BorrowingDetail detail : record.getDetails()) {
+                    equipmentRepo.restoreStock(detail.getEquipment().getId(), detail.getQuantity());
+                }
+
+                record.setStatus(StatusBorrow.RETURN);
+                record.setUpdatedAt(LocalDateTime.now());
+                borrowRepo.save(record);
+            }
+        });
 
         // Chuyển sang COMPLETED (Kết thúc quy trình)
         session.setStatus(StatusMentor.COMPLETED);
@@ -197,8 +211,42 @@ public class MentoringService {
             // Chuyển trạng thái phòng sang false (đang bị chiếm dụng)
             room.setActive(false);
             labRoomRepo.save(room);
-
-            // Bạn có thể thêm log hoặc thông báo xác nhận ở đây
         }
+    }
+
+    @Transactional
+    public void cancelSessionByLecturer(Long sessionId, String lecturerUsername) {
+        MentoringSession session = sessionRepo.findById(sessionId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy ca tư vấn"));
+
+        if (!session.getLecturer().getUsername().equals(lecturerUsername)) {
+            throw new RuntimeException("Bạn không có quyền hủy lịch này");
+        }
+
+        session.setStatus(StatusMentor.CANCELLED);
+        session.setNote("Giảng viên đã hủy lịch vào lúc: " + LocalDateTime.now());
+
+        releaseEquipmentStock(session);
+
+        sessionRepo.save(session);
+    }
+
+    @Transactional
+    public void releaseEquipmentStock(MentoringSession session) {
+        // Tìm phiếu mượn thông qua session
+        // (Sử dụng borrowRepo để tìm vì quan hệ là OneToOne)
+        borrowRepo.findByMentoringSession(session).ifPresent(record -> {
+            // Chỉ hoàn kho nếu phiếu chưa bị hủy trước đó và không phải đang chờ Admin duyệt (nếu lúc duyệt mới trừ kho)
+            // Lưu ý: Tùy vào logic của bạn là Trừ kho lúc ĐẶT hay lúc DUYỆT.
+            // Giả sử bạn trừ kho ngay khi tạo phiếu mượn:
+
+            if (record.getStatus() != StatusBorrow.REJECTED) { // Hoặc trạng thái tương ứng
+                for (BorrowingDetail detail : record.getDetails()) {
+                    equipmentRepo.restoreStock(detail.getEquipment().getId(), detail.getQuantity());
+                }
+                record.setStatus(StatusBorrow.REJECTED);
+                borrowRepo.save(record);
+            }
+        });
     }
 }

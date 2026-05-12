@@ -39,11 +39,22 @@
                                 <div class="text-truncate" style="max-width: 250px;" th:text="${s.note}"></div>
                             </td>
                             <td>
-                                <div class="fw-bold text-primary">
-                                    <i class="bi bi-geo-alt-fill"></i>
-                                    <span th:text="${s.labRoom != null and s.labRoom?.id != 0 ? s.labRoom?.name : 'Chưa phân phòng'}"></span>
+                                <div th:if="${s.labRoom != null}">
+                                    <span class="badge bg-info-subtle text-info border border-info">
+                                        <i class="bi bi-geo-alt-fill"></i> [[${s.labRoom.name}]]
+                                    </span>
+                                    <small class="d-block text-muted" th:if="${s.labRoom.location}" th:text="${s.labRoom.location}"></small>
+
+                                    <small th:if="${s.status == T(com.project.model.entity.enums.StatusMentor).PENDING}"
+                                           class="text-warning d-block" style="font-size: 0.75rem;">
+                                        (Đang chờ Admin duyệt)
+                                    </small>
                                 </div>
-                                <small class="text-muted" th:text="${s.labRoom?.location ?: ''}"></small>
+                                <div th:unless="${s.labRoom != null}">
+                                    <span class="text-muted italic small">
+                                        <i class="bi bi-slash-circle"></i> Chưa gán phòng
+                                    </span>
+                                </div>
                             </td>
                             <td>
                                 <div th:text="${#temporals.format(s.startDate, 'dd/MM/yyyy HH:mm')}"></div>
@@ -54,10 +65,19 @@
                                 <span class="badge rounded-pill bg-info text-dark">Đã xác nhận</span>
                             </td>
                             <td class="text-center">
-                                <a th:href="@{'/lecturer/evaluate/' + ${s.id}}"
-                                   class="btn btn-primary btn-sm shadow-sm">
-                                    <i class="bi bi-journal-check"></i> Nhập đánh giá
-                                </a>
+                                <div>
+                                    <a th:href="@{'/lecturer/evaluate/' + ${s.id}}"
+                                       class="btn btn-primary btn-sm shadow-sm">
+                                        <i class="bi bi-journal-check"></i> Nhập đánh giá
+                                    </a>
+
+                                    <form th:action="@{/lecturer/sessions/cancel/{id}(id=${s.id})}" method="post"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn hủy lịch này không?')">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-x-circle"></i> Hủy lịch
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         </tbody>

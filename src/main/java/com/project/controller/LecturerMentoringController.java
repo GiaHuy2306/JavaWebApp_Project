@@ -16,6 +16,7 @@
     import org.springframework.ui.Model;
     import org.springframework.validation.BindingResult;
     import org.springframework.web.bind.annotation.*;
+    import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
     import java.security.Principal;
     import java.util.ArrayList;
@@ -163,5 +164,17 @@
             List<MentoringSession> historySessions = sessionRepo.findAllByLecturerUsernameAndStatusInOrderByStartDateDesc(username, endStatuses);
             model.addAttribute("historySessions", historySessions);
             return "lecturer/history";
+        }
+
+        @PostMapping("/sessions/cancel/{id}")
+        public String lecturerCancel(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
+            try {
+                // Gọi service xử lý hủy
+                mentoringService.cancelSessionByLecturer(id, principal.getName());
+                ra.addFlashAttribute("success", "Đã hủy lịch tư vấn và thông báo tới sinh viên.");
+            } catch (Exception e) {
+                ra.addFlashAttribute("error", "Lỗi: " + e.getMessage());
+            }
+            return "redirect:/lecturer/home";
         }
     }

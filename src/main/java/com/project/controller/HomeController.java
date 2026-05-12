@@ -1,26 +1,43 @@
 package com.project.controller;
 
+import com.project.repository.MentoringSessionRepository;
+import com.project.service.StatisticsService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.security.Principal;
+import java.util.Map;
+
 @Controller
+@RequiredArgsConstructor
 public class HomeController {
+    private final StatisticsService statsService;
+    private final MentoringSessionRepository sessionRepo;
 
-    // Trang chủ của Admin
     @GetMapping("/admin/home")
-    public String adminHome() {
-        return "admin/home"; // Trỏ đến file templates/admin/home.html
+    public String adminHome(Model model) {
+        Map<String, Object> metrics = statsService.getAdminDashboardMetrics();
+        model.addAllAttributes(metrics);
+
+        Map<String, Long> topLecturers = statsService.getTop5LecturerStats();
+        model.addAttribute("lNames", topLecturers.keySet());
+        model.addAttribute("lCounts", topLecturers.values());
+        return "admin/home";
     }
 
-    // Trang chủ của Giảng viên
     @GetMapping("/lecturer/home")
-    public String lecturerHome() {
-        return "lecturer/home"; // Trỏ đến file templates/lecturer/home.html
+    public String lecturerHome(Principal principal, Model model) {
+        model.addAttribute("stats", statsService.getUserSessionStats(principal.getName(), true));
+        return "lecturer/home";
     }
 
-    // Trang chủ của Sinh viên
     @GetMapping("/student/home")
-    public String studentHome() {
-        return "student/home"; // Trỏ đến file templates/student/home.html
+    public String studentHome(Principal principal, Model model) {
+        String username = principal.getName();
+        model.addAttribute("stats", statsService.getUserSessionStats(username, false));
+        model.addAttribute("borrowedSessions", sessionRepo.findSessionsWithEquipmentByStudent(username));
+        return "student/home";
     }
 }

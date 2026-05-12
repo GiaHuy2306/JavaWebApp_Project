@@ -8,34 +8,83 @@
 <div class="d-flex">
     <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-    <div class="flex-grow-1 p-4 bg-light" style="min-height: 100vh;">
-        <h2 class="mb-4">Tổng quan Quản trị (Admin)</h2>
+    <div class="flex-grow-1 p-4 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-dark"><i class="bi bi-grid-fill me-2 text-primary"></i>Quản trị Hệ thống</h3>
+            <span class="badge bg-white text-dark shadow-sm p-2 text-muted">
+            <i class="bi bi-calendar3 me-1"></i> <span th:text="${#calendars.format(#calendars.createNow(), 'dd/MM/yyyy')}"></span>
+        </span>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-primary-subtle text-primary p-3 rounded-3">
+                            <i class="bi bi-box-seam fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted small mb-1">Thiết bị đang mượn</h6>
+                            <h3 class="fw-bold mb-0" th:text="${totalBorrowed}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-warning-subtle text-warning p-3 rounded-3">
+                            <i class="bi bi-hourglass-split fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted small mb-1">Chờ phê duyệt</h6>
+                            <h3 class="fw-bold mb-0" th:text="${pendingSessions ?: 0}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 bg-success-subtle text-success p-3 rounded-3">
+                            <i class="bi bi-person-check fs-3"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="text-muted small mb-1">Giảng viên hệ thống</h6>
+                            <h3 class="fw-bold mb-0" th:text="${activeLecturers ?: 0}">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <div class="row">
-            <div class="col-md-4 mb-3">
-                <div class="card text-white bg-primary shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-box-seam"></i> Tổng thiết bị</h5>
-                        <h2 class="display-5">120</h2>
-                        <p class="card-text">Thiết bị đang có trong kho</p>
+            <div class="col-lg-8 mb-4">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold">Hiệu suất Giảng viên</h5>
+                    </div>
+                    <div class="card-body px-4 pb-4">
+                        <canvas id="adminBarChart" style="height: 300px;"></canvas>
+                    </div>
+
+                    <div th:unless="${not #lists.isEmpty(lNames)}" class="text-center py-5">
+                        <i class="bi bi-graph-up-arrow fs-1 text-muted"></i>
+                        <p class="mt-2 text-muted">Chưa có dữ liệu thống kê giảng viên.</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mb-3">
-                <div class="card text-white bg-warning shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-clock-history"></i> Chờ xuất kho</h5>
-                        <h2 class="display-5">5</h2>
-                        <p class="card-text">Phiếu mượn đang chờ duyệt</p>
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold">Thông báo mới</h5>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="card text-white bg-success shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-people"></i> Giảng viên</h5>
-                        <h2 class="display-5">45</h2>
-                        <p class="card-text">Giảng viên trên hệ thống</p>
+                    <div class="card-body px-4">
+                        <div class="d-flex mb-3">
+                            <div class="p-2 bg-light rounded-circle me-3"><i class="bi bi-info-circle"></i></div>
+                            <div><p class="small mb-0">SV Nguyễn Văn A vừa đăng ký tư vấn Lab 302.</p></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -44,5 +93,39 @@
 </div>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    document.addEventListener("DOMContentLoaded", function() {
+        // Lấy dữ liệu từ Controller
+        const labels = [[${lNames}]];
+        const dataCounts = [[${lCounts}]];
+
+        if (labels && labels.length > 0) {
+            const ctx = document.getElementById('adminBarChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Số ca hoàn thành',
+                        data: dataCounts,
+                        backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                        borderColor: 'rgb(13, 110, 253)',
+                        borderWidth: 1,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Giúp biểu đồ nằm gọn trong thẻ div bao ngoài
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+    });
+    /*]]>*/
+</script>
 </body>
 </html>

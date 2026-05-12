@@ -41,6 +41,8 @@ public class MentoringSession {
     @JoinColumn(name = "borrowing_record_id")
     private BorrowingRecord borrowingRecord;
 
+    private Boolean hasEquipment;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lab_room_id")
     private LabRoom labRoom;

@@ -71,4 +71,21 @@ public interface MentoringSessionRepository extends JpaRepository<MentoringSessi
             "JOIN d.borrowingRecord r " +
             "WHERE r.status = com.project.model.entity.enums.StatusBorrow.BORROWING")
     Long countTotalEquipmentsBorrowed();
+
+    @Query("SELECT s.status, COUNT(s.id) FROM MentoringSession s WHERE s.lecturer.username = :username GROUP BY s.status")
+    List<Object[]> countStatsByLecturer(@Param("username") String username);
+
+    @Query("SELECT s.status, COUNT(s.id) FROM MentoringSession s WHERE s.student.username = :username GROUP BY s.status")
+    List<Object[]> countStatsByStudent(@Param("username") String username);
+
+    // Đếm số ca tư vấn theo trạng thái cho ADMIN
+    @Query("SELECT COUNT(s) FROM MentoringSession s WHERE s.status = :status")
+    Long countAllByStatus(@Param("status") StatusMentor status);
+
+    // Đếm số giảng viên có ít nhất 1 ca tư vấn (Giảng viên đang hoạt động)
+    @Query("SELECT COUNT(DISTINCT s.lecturer.id) FROM MentoringSession s")
+    Long countActiveLecturers();
+
+    @Query("SELECT s FROM MentoringSession s WHERE s.student.username = :username AND s.hasEquipment = true")
+    List<MentoringSession> findSessionsWithEquipmentByStudent(@Param("username") String username);
 }

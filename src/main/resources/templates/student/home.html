@@ -1,47 +1,92 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layouts/main :: head('Student Dashboard')}"></head>
+<head th:replace="~{layouts/main :: head('Dashboard Sinh viên')}"></head>
 <body>
-
 <div th:replace="~{fragments/header :: header}"></div>
 
 <div class="d-flex">
     <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-    <div class="flex-grow-1 p-4 bg-light" style="min-height: 100vh;">
-        <h2 class="mb-4">Bảng điều khiển Học tập</h2>
+    <div class="flex-grow-1 p-4 bg-light">
+        <div class="alert bg-primary text-white border-0 rounded-4 shadow-sm p-4 mb-4">
+            <h4 class="fw-bold">Chào mừng quay trở lại, <span th:text="${#authentication.name}"></span>!</h4>
+            <p class="mb-0 opacity-75">Hôm nay bạn có ca tư vấn nào không? Hãy kiểm tra lịch trình bên dưới nhé.</p>
+        </div>
 
         <div class="row">
-            <div class="col-md-4 mb-3">
-                <div class="card text-white bg-success shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-calendar-check"></i> Đã hoàn thành</h5>
-                        <h2 class="display-5">12</h2>
-                        <p class="card-text">Ca tư vấn đã tham gia</p>
+            <div class="col-lg-5 mb-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-4">Lịch sử hoạt động</h5>
+                    <div style="position: relative; height:300px;">
+                        <canvas id="studentPieChart"></canvas>
+                    </div>
+
+                    <div th:unless="${stats != null and not stats.isEmpty()}" class="text-center py-4">
+                        <p class="text-muted italic">Bạn chưa tham gia ca tư vấn nào.</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mb-3">
-                <div class="card text-white bg-primary shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-calendar-plus"></i> Sắp diễn ra</h5>
-                        <h2 class="display-5">1</h2>
-                        <p class="card-text">Ca tư vấn đang chờ</p>
+            <div class="col-lg-7 mb-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                    <h5 class="fw-bold mb-3">Thiết bị đang mượn/chờ cấp</h5>
+
+                    <div class="table-responsive" th:if="${borrowedSessions != null and !borrowedSessions.isEmpty()}">
+                        <table class="table align-middle">
+                            <thead>
+                            <tr class="text-muted small text-uppercase">
+                                <th>Tên thiết bị</th>
+                                <th>Số lượng</th>
+                                <th>Buổi tư vấn</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="session : ${borrowedSessions}">
+                                <td class="fw-bold" th:text="${session.borrowingRecord != null ? session.borrowingRecord.equipmentName : 'N/A'}">Kit Arduino</td>
+                                <td th:text="${session.borrowingRecord != null ? session.borrowingRecord.quantity : 1}">1</td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-secondary" th:text="'#' + ${session.id}">#17</span>
+                                    <small class="d-block text-muted" th:text="${session.lecturer != null ? session.lecturer.fullName : 'N/A'}"></small>
+                                </td>
+                                <td>
+                                    <span th:text="${session.status}"
+                                        th:classappend="${session.status.name() == 'APPROVED' ? 'bg-success' : (session.status.name() == 'PENDING' ? 'bg-warning' : 'bg-danger')}"
+                                        class="badge px-3">APPROVED</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
                     </div>
-                </div>
-            </div>
-            <div class="col-md-4 mb-3">
-                <div class="card text-white bg-secondary shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-tools"></i> Thiết bị đang mượn</h5>
-                        <h2 class="display-5">2</h2>
-                        <p class="card-text">Sản phẩm chưa trả kho</p>
+
+                    <div th:unless="${borrowedSessions != null and !borrowedSessions.isEmpty()}" class="text-center py-5">
+                        <i class="bi bi-box-seam text-muted display-4"></i>
+                        <p class="text-muted mt-3">Bạn chưa có yêu cầu mượn thiết bị nào.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const statsData = [[${stats}]];
+    const ctx = document.getElementById('studentPieChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(statsData),
+            datasets: [{
+                data: Object.values(statsData),
+                backgroundColor: ['#0d6efd', '#ffc107', '#dc3545'], // Màu tương ứng (Xanh dương, Vàng, Đỏ)
+                borderWidth: 1
+            }]
+        }
+    });
+    /*]]>*/
+</script>
 
 <div th:replace="~{fragments/footer :: footer}"></div>
 </body>

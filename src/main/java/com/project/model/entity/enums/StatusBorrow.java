@@ -5,5 +5,6 @@ public enum StatusBorrow {
     BORROWING,
     WAITING_ADMIN,
     APPROVED,
-    REJECTED
+    REJECTED,
+    RETURN
 }

@@ -6,7 +6,8 @@
 
     <ul class="nav nav-pills flex-column mb-auto">
         <div sec:authorize="hasRole('ADMIN')">
-            <li class="nav-item"><p class="small text-uppercase text-muted fw-bold mb-2 ms-2">Hệ thống</p></li>
+            <li class="nav-item"><p class="small text-uppercase text-muted fw-bold mb-2 ms-2"><i class="bi bi-speedometer2 me-3"></i>Hệ thống</p></li>
+            <li><a th:href="@{/admin/home}" class="nav-link text-white mb-2 py-2"><i class="bi bi-people-fill me-2"></i> Tổng quan Admin</a></li>
             <li><a th:href="@{/admin/users}" class="nav-link text-white mb-2 py-2"><i class="bi bi-people-fill me-2"></i> Người dùng & Ngành</a></li>
             <li><a th:href="@{/admin/equipment}" class="nav-link text-white mb-3 py-2"><i class="bi bi-box-seam me-2"></i> Quản lý thiết bị</a></li>
             <li><a th:href="@{/admin/borrow/pending}" class="nav-link text-white mb-3 py-2"><i class="bi bi-box-seam me-2"></i> Duyệt cấp thiết bị</a></li>
@@ -14,6 +15,11 @@
         </div>
 
         <div th:if="${#authorization.expression('hasRole(''LECTURER'')')}">
+            <li>
+                <a class="nav-link" th:href="@{/lecturer/home}">
+                    <i class="bi bi-grid-1x2-fill"></i> Tổng quan giảng viên
+                </a>
+            </li>
             <li class="nav-item">
                 <a class="nav-link" th:href="@{/lecturer/sessions}">
                     <i class="bi bi-bell"></i> Ca chờ duyệt
@@ -35,6 +41,11 @@
 
         <div sec:authorize="hasRole('STUDENT')">
             <li class="nav-item"><p class="small text-uppercase text-muted fw-bold mb-2 ms-2">Dịch vụ</p></li>
+            <li>
+                <a th:href="@{/student/home}" class="nav-link text-white mb-2 py-2">
+                    <i class="bi bi-house-door-fill me-2"></i>Trang chủ của tôi
+                </a>
+            </li>
             <li><a th:href="@{/student/booking}" class="nav-link text-white mb-2 py-2"><i class="bi bi-plus-circle-dotted me-2"></i> Đăng ký cố vấn</a></li>
             <li><a th:href="@{/student/history}" class="nav-link text-white mb-3 py-2"><i class="bi bi-clock-history me-2"></i> Lịch sử & Thiết bị</a></li>
         </div>
